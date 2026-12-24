@@ -39,3 +39,47 @@ This is a record of the supplied waveform, not a statement that the repository h
 ## Tools
 
 SystemVerilog; intended for RTL simulation with Verilator and waveform inspection with GTKWave.
+
+
+## RTL and testbench inventory
+
+### RTL
+- `rtl/async_fifo.sv` — integrated asynchronous FIFO.
+- `rtl/write_pointer.sv` — binary/Gray write pointer and full detection.
+- `rtl/read_pointer.sv` — binary/Gray read pointer and empty detection.
+- `rtl/synchronizer.sv` — two-stage pointer synchronizer.
+- `rtl/fifo_memory.sv` — dual-clock storage.
+- `rtl/counter_gray.sv` — standalone binary-to-Gray counter demonstration.
+- `rtl/fifo_status.sv` — standalone combined status/synchronizer example; not instantiated by the integrated FIFO.
+
+### Testbenches
+- `tb/async_fifo_tb.sv` — directed 16-entry fill, full rejection, ordered readback, and empty check.
+- `tb/write_pointer_tb.sv`
+- `tb/read_pointer_tb.sv`
+- `tb/synchronizer_tb.sv`
+- `tb/fifo_memory_tb.sv`
+- `tb/fifo_status_tb.sv`
+- `tb/counter_gray_tb.sv`
+
+## Verilator commands
+
+Run from the repository root:
+
+```bash
+verilator --lint-only -Wall \
+  rtl/async_fifo.sv rtl/write_pointer.sv rtl/read_pointer.sv \
+  rtl/synchronizer.sv rtl/fifo_memory.sv \
+  --top-module async_fifo
+```
+
+Build the integrated directed testbench:
+
+```bash
+verilator --binary -j 0 -Wall \
+  rtl/async_fifo.sv rtl/write_pointer.sv rtl/read_pointer.sv \
+  rtl/synchronizer.sv rtl/fifo_memory.sv tb/async_fifo_tb.sv \
+  --top-module async_fifo_tb --timing --CFLAGS "-std=c++20" --trace
+./obj_dir/Vasync_fifo_tb
+```
+
+The testbenches are committed source files. They have not yet been run as part of this repository update; record actual simulator output after executing the commands.
