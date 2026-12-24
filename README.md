@@ -1,41 +1,41 @@
 # Asynchronous FIFO — SystemVerilog
 
-A parameterized dual-clock FIFO design for transferring data safely between independent clock domains.
+A parameterized dual-clock FIFO design for transferring data between independent write and read clock domains.
 
-## Overview
+## Architecture
 
-The design addresses clock-domain crossing (CDC) between write and read logic operating on unrelated clocks. Gray-coded read and write pointers are synchronized across clock domains to support reliable full and empty status generation.
+- Binary read and write pointers address the storage array.
+- Gray-coded pointers cross clock domains through two-stage synchronizers.
+- The write domain generates `fifo_full`; the read domain generates `fifo_empty`.
+- The memory uses a synchronous write port and a registered synchronous read port.
 
-## Key Design Concepts
+## Repository structure
 
-- Independent write and read clock domains
-- Binary pointers for local address progression
-- Gray-code pointer conversion for CDC synchronization
-- Multi-stage pointer synchronizers
-- Full and empty detection
-- Reset and read/write control logic
+- `rtl/`: synthesizable FIFO RTL modules.
+- `docs/observed_waveform_results.md`: observations from the GTKWave recording supplied on 2026-12-24.
 
-## Verification Focus
+## Default configuration
 
-The design is intended to be verified with independent write and read clocks. Important checks include:
+| Parameter | Default |
+|---|---:|
+| DATA_WIDTH | 8 |
+| ADDR_WIDTH | 4 |
+| FIFO depth | 16 entries |
 
-- Write and read pointer progression
-- Empty detection after reset
-- Full detection at FIFO capacity
-- Correct data ordering during readout
-- Simultaneous read/write operation
-- Reset behavior and clock-domain interaction
+## Simulation evidence
+
+The supplied GTKWave recording visibly shows an 8-bit data path, 16-entry depth, read data progressing from `01` through `10` (hex), and a displayed `errors` value of zero. See [observed waveform results](docs/observed_waveform_results.md).
+
+This is a record of the supplied waveform, not a statement that the repository has been independently rebuilt or regression-tested in this commit.
+
+## Important design notes
+
+- The two resets are active-high and synchronous to their respective clock domains.
+- System integration should define a coordinated reset strategy; reset deassertion should be synchronized independently in each clock domain.
+- Gray-code synchronizer attributes do not replace physical CDC timing/skew constraints.
+- `ADDR_WIDTH` must be at least 2 for the standard full-detection slice used here.
+- Memory contents and `rd_data` are not reset; data is meaningful only after an accepted read.
 
 ## Tools
 
-- SystemVerilog
-- Xilinx Vivado
-- RTL simulation
-
-## Repository Status
-
-This repository currently contains project documentation. Add the synthesizable RTL source, self-checking testbench, simulation scripts, and waveform screenshots before treating this repository as a complete reproducible design.
-
-## Author
-
-Padmaja Naramshetti
+SystemVerilog; intended for RTL simulation with Verilator and waveform inspection with GTKWave.
